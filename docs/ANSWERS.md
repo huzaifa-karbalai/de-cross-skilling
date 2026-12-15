@@ -72,8 +72,10 @@ from 2008/2009 and early February.
 Here, `COUNT(*)` = 1,369,765 and `COUNT(passenger_count)` = 1,271,413. The difference is
 98,352, which is the answer to 2(c).
 
-> TODO (write this yourself, two sentences): explain what each form counts and why that
-> makes the numbers differ.
+`COUNT(*)` counts every row in the table no matter what is in it, while `COUNT(passenger_count)`
+only counts rows where that column actually has a value and quietly skips the NULLs.
+So the gap between the two (98,352) is exactly the number of trips where the passenger count was
+never recorded, which is why it matches the answer to 2(c).
 
 ## Reflection
 
