@@ -8,7 +8,15 @@ a small hand-made orders dataset in [`init/01_orders.sql`](../init/01_orders.sql
 
 Query: [`sql/task1_first_latest_order.sql`](../sql/task1_first_latest_order.sql)
 
-> TODO: Month 1 exit check, done without help. Paste the query output here.
+```text
+ customer_id | first_order_date | latest_order_date | first_order_id | latest_order_id 
+-------------+------------------+-------------------+----------------+-----------------
+           2 | 2026-01-05       | 2026-02-28        |            102 |             107
+           1 | 2026-01-03       | 2026-03-22        |            101 |             109
+           4 | 2026-01-15       | 2026-04-02        |            104 |             110
+           3 | 2026-01-07       | 2026-01-07        |            103 |             103
+(4 rows)
+```
 
 ## Task 2 — Keep only the latest version of each order
 
