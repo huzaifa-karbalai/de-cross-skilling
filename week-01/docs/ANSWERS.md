@@ -75,3 +75,26 @@ Here, `COUNT(*)` = 1,369,765 and `COUNT(passenger_count)` = 1,271,413. The diffe
 `COUNT(*)` counts every row in the table no matter what is in it, while `COUNT(passenger_count)`
 only counts rows where that column actually has a value and quietly skips the NULLs.
 So the gap between the two (98,352) is exactly the number of trips where the passenger count was never recorded, which is why it matches the answer to 2(c).
+
+## Reflection
+
+**What I learned.** Docker Compose makes a database setup reproducible: one file and one
+`.env` and anyone can bring up the same Postgres + pgAdmin stack. The key thing for Task 1 was
+understanding that containers are disposable but named volumes are not. `docker compose down`
+throws away the containers, while `down -v` throws away the data too. On the SQL side, NULLs
+were the main lesson: aggregate functions like `COUNT(column)` and `AVG` silently skip them, so
+two counts that look like they should match can differ by almost 100k rows.
+
+**What went wrong / was harder than expected.**
+- My first load ended up with ~2.24M rows instead of 1,369,765 because two ingestion runs
+  overlapped and both appended. I only caught it by comparing the table count with what the
+  loader reported. Now I always check row counts against the source after a load.
+- The "January 2021" file isn't purely January: it has stray trips from 2008/2009 and
+  February 2021, so the per-day query needs an explicit date filter.
+- When I moved the project into a `week-01/` folder, the volume name changed with it, because
+  Compose names volumes after the project folder. Pinning `name:` in the compose file fixed it.
+
+**What I'd do differently.** Make the loader safe to re-run (truncate or load into a staging
+table, then swap), add a quick data-quality check step (row counts, date range, NULL counts)
+right after ingestion, and add indexes on the pickup datetime and location columns before
+running analytical queries.
