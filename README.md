@@ -1,0 +1,8 @@
+# VentureDive DE Crash Course
+
+Weekly assignments for the Data Engineering cross-skilling program. Each week lives in its own
+folder with its own README, `docker-compose.yml` and `.env.example`.
+
+| Week | Topic | Folder |
+|---|---|---|
+| 1 | Docker, Postgres, SQL on NYC taxi data | [`week-01/`](week-01/) |
