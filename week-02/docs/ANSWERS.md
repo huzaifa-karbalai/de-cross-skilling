@@ -66,8 +66,16 @@ Filter: `WHERE "PULocationID" = 132` (JFK Airport, 32,371 of 1,369,765 trips ≈
 **Node that changed:** `Parallel Seq Scan` (under `Gather`) → `Bitmap Heap Scan` driven by a
 `Bitmap Index Scan` on `idx_trips_pulocationid`. Execution time went from 65 ms to 38 ms.
 
-> TODO (your own words): explain why the plan changed, and why Postgres chose a *bitmap*
-> scan here rather than a plain Index Scan.
+Without an index, Postgres has no way to know where the JFK trips are, so it has to read every
+row in the table and throw away the ~98% that don't match (`Rows Removed by Filter`). It splits
+that work across 2 parallel workers to speed it up. With the index, it can look up just the
+matching rows first and then fetch only those pages.
+
+It picked a *bitmap* scan rather than a plain Index Scan because 32k rows is too many to fetch
+one at a time: they are scattered over ~15k pages, and a plain index scan would jump back and
+forth around the table, possibly reading the same page many times. The bitmap scan first collects
+all matching row locations from the index, sorts them by page, and then reads each page once in
+order. For a very rare value (Newark, 53 rows) the same index makes the query take 0.3 ms.
 
 Observations from the runs, for reference:
 - On the very first run after creating the index, the indexed query was *slower* (97 ms vs 68 ms)
@@ -104,4 +112,21 @@ stretch the window past 7 days, as `ROWS 6 PRECEDING` would. The first 6 days ar
 
 ## Reflection
 
-> TODO (your own words).
+**What I learned.** Window functions let you compare a row with other rows of the same group
+without collapsing them like `GROUP BY` does. `ROW_NUMBER()` with `PARTITION BY` is the standard
+dedup pattern for feeds where the same record arrives many times, and a `RANGE` frame with an
+interval is the safer way to build rolling totals over dates. On the performance side,
+`EXPLAIN ANALYZE` showed me what the database actually does rather than what I assume it does.
+
+**What surprised me.**
+- The first indexed run was *slower* than the full scan, because nothing was cached yet. One
+  timing is not a benchmark; I ran each plan several times before trusting the numbers.
+- Postgres didn't use a plain Index Scan but a Bitmap Heap Scan, because the matching rows are
+  spread across ~15k pages. Whether an index helps depends on how many rows match, not just on
+  whether the index exists.
+- The task said `pulocationid`, but the loaded column is `"PULocationID"` with quotes, because
+  pandas kept the CSV's mixed-case names. Lowercasing column names at load time would avoid that.
+
+**What I'd do differently.** Lowercase column names in the loader, create indexes as part of
+the load step for columns that are filtered often, and for deduplication add a tiebreaker column
+so two versions with the same `updated_at` can't give a random result.
