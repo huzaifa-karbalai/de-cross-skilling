@@ -35,8 +35,8 @@ mounts the same data directory.
 Filtered to `2021-01-01 <= pickup < 2021-02-01`, because the file contains a few stray records
 from 2008/2009 and early February.
 
-| day | trips | day | trips | day | trips |
-|---|---|---|---|---|---|
+| day   | trips  | day   | trips  | day   | trips  |
+| ----- | ------ | ----- | ------ | ----- | ------ |
 | 01-01 | 24,827 | 01-12 | 50,133 | 01-23 | 42,054 |
 | 01-02 | 34,309 | 01-13 | 51,306 | 01-24 | 31,033 |
 | 01-03 | 26,345 | 01-14 | 53,051 | 01-25 | 47,423 |
@@ -46,18 +46,18 @@ from 2008/2009 and early February.
 | 01-07 | 50,290 | 01-18 | 37,092 | 01-29 | 54,602 |
 | 01-08 | 50,477 | 01-19 | 51,149 | 01-30 | 39,233 |
 | 01-09 | 39,911 | 01-20 | 49,437 | 01-31 | 31,183 |
-| 01-10 | 29,855 | 01-21 | 53,280 | | |
-| 01-11 | 46,849 | 01-22 | 54,285 | | |
+| 01-10 | 29,855 | 01-21 | 53,280 |       |        |
+| 01-11 | 46,849 | 01-22 | 54,285 |       |        |
 
 ### (b) Top 5 pickup zones by total fare (`SUM(fare_amount)`)
 
-| Borough | Zone | Total fare ($) |
-|---|---|---|
-| Queens | JFK Airport | 1,384,348.15 |
-| Manhattan | Upper East Side North | 667,068.77 |
-| Manhattan | Upper East Side South | 624,391.14 |
-| Queens | LaGuardia Airport | 480,249.81 |
-| Manhattan | Lenox Hill East | 474,855.89 |
+| Borough   | Zone                  | Total fare ($) |
+| --------- | --------------------- | -------------- |
+| Queens    | JFK Airport           | 1,384,348.15   |
+| Manhattan | Upper East Side North | 667,068.77     |
+| Manhattan | Upper East Side South | 624,391.14     |
+| Queens    | LaGuardia Airport     | 480,249.81     |
+| Manhattan | Lenox Hill East       | 474,855.89     |
 
 ### (c) Trips with NULL `passenger_count`
 
@@ -74,10 +74,4 @@ Here, `COUNT(*)` = 1,369,765 and `COUNT(passenger_count)` = 1,271,413. The diffe
 
 `COUNT(*)` counts every row in the table no matter what is in it, while `COUNT(passenger_count)`
 only counts rows where that column actually has a value and quietly skips the NULLs.
-So the gap between the two (98,352) is exactly the number of trips where the passenger count was
-never recorded, which is why it matches the answer to 2(c).
-
-## Reflection
-
-> TODO (your own words): what you learned, what was harder than expected, and what you'd do
-> differently.
+So the gap between the two (98,352) is exactly the number of trips where the passenger count was never recorded, which is why it matches the answer to 2(c).
