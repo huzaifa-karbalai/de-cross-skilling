@@ -6,3 +6,4 @@ folder with its own README, `docker-compose.yml` and `.env.example`.
 | Week | Topic | Folder |
 |---|---|---|
 | 1 | Docker, Postgres, SQL on NYC taxi data | [`week-01/`](week-01/) |
+| 2 | Window functions, dedup, indexes and `EXPLAIN ANALYZE` | [`week-02/`](week-02/) |
