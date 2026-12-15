@@ -16,9 +16,9 @@ $ docker compose exec -T pgdatabase psql -U root -d ny_taxi -tAc "SELECT COUNT(*
 1369765
 $ docker compose down
  Container pgdatabase Removed
- Network decrossskilling_default Removed
+ Network de-week-01_default Removed
 $ docker volume ls --format '{{.Name}}' | grep ny_taxi
-decrossskilling_ny_taxi_postgres_data
+de-week-01_ny_taxi_postgres_data
 $ docker compose up -d --wait
  Container pgdatabase Healthy
 $ docker compose exec -T pgdatabase psql -U root -d ny_taxi -tAc "SELECT COUNT(*) FROM yellow_taxi_trips;"
