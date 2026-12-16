@@ -1,0 +1,37 @@
+name: de-week-03
+
+services:
+  pgdatabase:
+    image: postgres:17
+    container_name: pgdatabase-w3
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # `docker compose run --rm loader`         -> run the incremental load
+  # `docker compose run --rm loader pytest`  -> run the tests (no network, no DB needed)
+  loader:
+    build: .
+    profiles: ["loader"]
+    environment:
+      PG_USER: ${POSTGRES_USER}
+      PG_PASSWORD: ${POSTGRES_PASSWORD}
+      PG_DB: ${POSTGRES_DB}
+      PG_HOST: pgdatabase
+      PG_PORT: 5432
+    depends_on:
+      pgdatabase:
+        condition: service_healthy
+
+volumes:
+  pg_data:
